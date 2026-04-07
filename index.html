@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nicovita — Plan de Confianza & Flujo Operativo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-primary: #ff110a;
+      --color-secondary: #ff5800;
+      --color-accent: #ff9400;
+      --color-white: #ffffff;
+      --color-light: #eeeeee;
+      --color-text: #1a1a1a;
+      --color-muted: #666666;
+      --color-cliente: #3b82f6;
+      --color-success: #22c55e;
+      --color-ia: #7c3aed;
+      --bg-page: #ffffff;
+      --bg-card: #ffffff;
+      --bg-muted: #fafafa;
+      --bg-sidebar: linear-gradient(180deg, #fafafa 0%, #fff 100%);
+      --font-heading: "Space Grotesk", "Trebuchet MS", sans-serif;
+      --font-body: "DM Sans", "Segoe UI", Arial, sans-serif;
+      --radius: 8px;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      --sidebar-w: 280px;
+      --sidebar-w-collapsed: 64px;
+    }
+    [data-theme="dark"] {
+      --color-white: #111113;
+      --color-light: #2a2a2e;
+      --color-text: #e4e4e7;
+      --color-muted: #a1a1aa;
+      --bg-page: #0c0c0e;
+      --bg-card: #16161a;
+      --bg-muted: #1a1a1f;
+      --bg-sidebar: linear-gradient(180deg, #121214 0%, #16161a 100%);
+      --shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+      color: var(--color-text);
+      background: var(--bg-page);
+      line-height: 1.5;
+    }
+    h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 600; margin: 0 0 0.5em; }
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      min-height: 100vh;
+      transition: grid-template-columns 0.25s ease;
+    }
+    .app.sidebar-collapsed { grid-template-columns: var(--sidebar-w-collapsed) 1fr; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--color-light);
+      padding: 16px 12px;
+      z-index: 50;
+    }
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-light);
+    }
+    .sidebar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .sidebar-brand {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--color-primary);
+      line-height: 1.2;
+    }
+    .app.sidebar-collapsed .sidebar-brand { display: none; }
+    .btn-toggle-sidebar,
+    .btn-theme-toggle {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--color-light);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--color-secondary);
+    }
+    .btn-theme-toggle { font-size: 0.85rem; }
+    .nav-group-title {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-muted);
+      margin: 12px 0 6px 8px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--color-text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-link:hover { background: rgba(255, 88, 0, 0.08); }
+    [data-theme="dark"] .nav-link:hover { background: rgba(255, 88, 0, 0.12); }
+    .nav-link.active {
+      background: linear-gradient(135deg, rgba(255, 17, 10, 0.12), rgba(255, 88, 0, 0.08));
+      color: var(--color-primary);
+    }
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: transparent;
+      flex-shrink: 0;
+    }
+    .nav-link.active .nav-dot { background: var(--color-primary); }
+    .app.sidebar-collapsed .nav-link span:not(.nav-dot) { display: none; }
+    .app.sidebar-collapsed .nav-group-title { display: none; }
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 48px 96px;
+    }
+    .section {
+      scroll-margin-top: 24px;
+      margin-bottom: 64px;
+    }
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      border-left: 4px solid var(--color-primary);
+      padding-left: 16px;
+    }
+    .section-sub { color: var(--color-muted); font-size: 0.95rem; margin-bottom: 24px; padding-left: 20px; }
+    .hero-open {
+      padding: 32px 0 8px;
+    }
+    .hero-open h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1.15;
+      border-left: 4px solid var(--color-primary);
+      padding-left: 20px;
+      margin-bottom: 16px;
+    }
+    .hero-open p { padding-left: 24px; color: var(--color-muted); max-width: 720px; }
+    .quote-hero {
+      margin: 24px 0 0 24px;
+      padding: 16px 20px;
+      border-left: 4px solid var(--color-secondary);
+      background: var(--bg-muted);
+      font-size: 0.95rem;
+      max-width: 720px;
+    }
+    .marco-row {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    .marco-card {
+      flex: 1;
+      min-width: 200px;
+      max-width: 280px;
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 2px solid var(--color-light);
+      box-shadow: var(--shadow);
+      background: var(--bg-card);
+      text-align: center;
+      position: relative;
+    }
+    .marco-card.active {
+      border-color: var(--color-primary);
+      background: linear-gradient(135deg, rgba(255, 17, 10, 0.04), rgba(255, 88, 0, 0.06));
+    }
+    .marco-card.next { border-color: var(--color-secondary); opacity: 0.95; }
+    .marco-badge {
+      position: absolute;
+      top: -10px;
+      right: 12px;
+      background: var(--color-primary);
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .marco-arrow { font-size: 1.5rem; color: var(--color-secondary); align-self: center; }
+    .timeline-h {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      margin: 32px 0;
+      position: relative;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .timeline-h::before {
+      content: "";
+      position: absolute;
+      top: 24px;
+      left: 48px;
+      right: 48px;
+      height: 3px;
+      background: var(--color-light);
+      z-index: 0;
+    }
+    .timeline-node-wrap { position: relative; z-index: 1; text-align: center; flex: 1; min-width: 140px; }
+    .timeline-node {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 3px solid transparent;
+    }
+    .timeline-node.c-green { background: var(--color-success); }
+    .timeline-node.c-orange { background: var(--color-accent); }
+    .timeline-node.c-orange-d { background: #ea580c; }
+    .timeline-node.c-red { background: var(--color-primary); }
+    .timeline-node.active { box-shadow: 0 0 0 4px rgba(255, 17, 10, 0.25); transform: scale(1.08); }
+    .timeline-label { font-size: 0.75rem; font-weight: 600; }
+    .detail-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.45s ease;
+      background: var(--bg-muted);
+      border-radius: var(--radius);
+      border: 1px solid var(--color-light);
+      margin-top: 16px;
+    }
+    .detail-panel.open { max-height: 480px; }
+    .detail-panel-inner { padding: 20px; }
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(255, 148, 0, 0.12), rgba(255, 88, 0, 0.08));
+      border-left: 3px solid var(--color-accent);
+      padding: 12px 16px;
+      margin-top: 12px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-weight: 500;
+    }
+    .callout-trigger {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 100;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(255, 17, 10, 0.35);
+      transition: transform 0.2s;
+    }
+    .callout-trigger:hover { transform: scale(1.05); }
+    .callout-panel {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: min(360px, 100vw);
+      height: 100vh;
+      background: var(--bg-card);
+      border-left: 1px solid var(--color-accent);
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
+      z-index: 101;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .callout-panel.open { transform: translateX(0); }
+    .callout-panel h3 { margin-top: 0; font-size: 1.1rem; }
+    .callout-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      padding: 10px;
+      background: var(--bg-muted);
+      border: 1px solid rgba(255, 148, 0, 0.35);
+      border-radius: var(--radius);
+    }
+    .chain-wrap { max-width: 520px; margin: 24px auto; }
+    .chain-block {
+      padding: 16px 20px;
+      border-left: 4px solid var(--color-secondary);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+      background: var(--bg-card);
+      border: 1px solid var(--color-light);
+      border-left-width: 4px;
+      margin-bottom: 0;
+    }
+    .chain-block:hover { box-shadow: 0 4px 16px rgba(255, 88, 0, 0.15); }
+    .chain-block.active-evidence { box-shadow: 0 4px 16px rgba(255, 88, 0, 0.2); }
+    .chain-arrow {
+      width: 2px;
+      height: 28px;
+      background: var(--color-muted);
+      margin: 0 auto;
+      opacity: 0.4;
+    }
+    .chain-final {
+      background: linear-gradient(135deg, #ff110a, #ff5800);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+    }
+    .evidence-footer {
+      background: var(--bg-muted);
+      border-left: 3px solid var(--color-accent);
+      padding: 0 16px;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--color-muted);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+      margin: 0 0 8px 0;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+    .evidence-footer.visible { max-height: 140px; padding: 12px 16px; }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+    }
+    @media (max-width: 640px) { .team-grid { grid-template-columns: 1fr; } }
+    .team-card {
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 2px solid var(--color-secondary);
+      box-shadow: var(--shadow);
+    }
+    .team-card.leader { border-color: var(--color-primary); border-width: 3px; }
+    .team-card h4 { font-size: 1rem; margin-bottom: 4px; }
+    .team-card .role { font-size: 0.8rem; color: var(--color-muted); }
+    .tab-group { display: flex; gap: 0; border-bottom: 2px solid var(--color-light); margin-top: 20px; flex-wrap: wrap; }
+    .tab {
+      padding: 12px 20px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      font-weight: 500;
+      font-size: 0.9rem;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: var(--font-body);
+      color: var(--color-muted);
+    }
+    .tab.active { border-bottom-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+    .tab-panels { margin-top: 20px; }
+    .tab-panel { display: none; animation: fadeIn 0.35s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--color-light);
+      box-shadow: var(--shadow);
+    }
+    .kpi-card h4 { font-size: 0.85rem; color: var(--color-secondary); margin-bottom: 8px; }
+    .kpi-group { margin-bottom: 24px; }
+    .kpi-group-header {
+      font-family: var(--font-heading);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 8px 12px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      margin-bottom: 0;
+    }
+    .kpi-group-header.cliente { background: rgba(59, 130, 246, 0.15); color: var(--color-cliente); border-bottom: 2px solid var(--color-cliente); }
+    .kpi-group-header.equipo { background: rgba(255, 88, 0, 0.12); color: var(--color-secondary); border-bottom: 2px solid var(--color-secondary); }
+    .kpi-group-header.proceso { background: rgba(255, 17, 10, 0.1); color: var(--color-primary); border-bottom: 2px solid var(--color-primary); }
+    .kpi-group .kpi-grid { margin-top: 12px; }
+    .kpi-meta { font-size: 0.8rem; color: var(--color-muted); margin-top: 8px; }
+    .kpi-arrow { font-size: 0.75rem; color: var(--color-accent); font-weight: 600; margin-top: 6px; }
+    .week-layout { display: flex; gap: 32px; margin-top: 24px; align-items: flex-start; flex-wrap: wrap; }
+    .vertical-timeline { display: flex; flex-direction: column; gap: 8px; min-width: 72px; }
+    .week-node {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+    .week-node.active { background: var(--color-primary); color: #fff; }
+    .week-node.inactive { background: var(--bg-card); border: 2px solid var(--color-secondary); color: var(--color-secondary); }
+    .week-content { flex: 1; min-width: 280px; }
+    .week-content-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 800px) { .week-content-grid { grid-template-columns: 1fr; } }
+    .column-cliente { border-left: 3px solid var(--color-cliente); padding-left: 16px; }
+    .column-interno { border-left: 3px solid var(--color-secondary); padding-left: 16px; }
+    .column-cliente h4, .column-interno h4 { font-size: 0.85rem; margin-bottom: 10px; }
+    .check-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; font-size: 0.88rem; flex-wrap: wrap; }
+    .check-item::before { content: ""; display: none; }
+    .action-badge {
+      flex-shrink: 0;
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      line-height: 1.2;
+    }
+    .action-badge.reunion { background: rgba(59, 130, 246, 0.2); color: var(--color-cliente); }
+    .action-badge.operativo { background: rgba(255, 88, 0, 0.18); color: var(--color-secondary); }
+    .action-badge.kpi { background: rgba(255, 148, 0, 0.2); color: var(--color-accent); }
+    .action-badge.decision { background: rgba(255, 17, 10, 0.15); color: var(--color-primary); }
+    .week-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      font-size: 0.72rem;
+      color: var(--color-muted);
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      background: var(--bg-muted);
+      border-radius: var(--radius);
+      border: 1px solid var(--color-light);
+    }
+    .quick-win {
+      background: var(--bg-muted);
+      border-left: 3px solid var(--color-accent);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin-top: 20px;
+      font-size: 0.9rem;
+    }
+    .internal-section {
+      background: var(--bg-muted);
+      border: 1px dashed var(--color-muted);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 16px;
+    }
+    .internal-banner {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .accordion-item { border-bottom: 1px solid var(--color-light); }
+    .accordion-header {
+      padding: 14px 0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+    .accordion-body.open { max-height: 320px; }
+    .accordion-body-inner { padding-bottom: 14px; font-size: 0.88rem; color: var(--color-muted); }
+    .risk-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+      border-radius: var(--radius);
+      border-left: 4px solid;
+      background: var(--bg-card);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .risk-card:hover { transform: translateX(4px); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+    .risk-card.crit { border-left-color: var(--color-primary); }
+    .risk-card.high { border-left-color: var(--color-secondary); }
+    .risk-card.med { border-left-color: var(--color-accent); }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-alta { background: rgba(255, 17, 10, 0.12); color: #ff110a; }
+    .badge-media { background: rgba(255, 88, 0, 0.12); color: #ff5800; }
+    .badge-baja { background: rgba(102, 102, 102, 0.12); color: #666; }
+    /* Flow module — vertical + dual column */
+    .flow-module { max-width: 100%; }
+    .flow-role-bar {
+      margin-bottom: 20px;
+    }
+    .flow-role-bar-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-muted);
+      margin-bottom: 10px;
+    }
+    .role-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--color-light);
+      background: var(--bg-card);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .role-pill:hover { border-color: var(--color-secondary); }
+    .role-pill.active {
+      border-color: var(--color-primary);
+      background: linear-gradient(135deg, rgba(255, 17, 10, 0.12), rgba(255, 88, 0, 0.1));
+      box-shadow: 0 0 0 1px var(--color-primary);
+    }
+    .role-pill .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .role-pill .dot.todos { background: linear-gradient(135deg, var(--color-muted), var(--color-light)); }
+    .role-pill .dot.paola { background: var(--color-cliente); }
+    .role-pill .dot.mercedes { background: var(--color-secondary); }
+    .role-pill .dot.camila { background: #f97316; }
+    .role-pill .dot.diseno { background: var(--color-ia); }
+    .role-pill .dot.directores { background: var(--color-primary); }
+    .flow-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      justify-content: flex-start;
+    }
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .layer-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--color-secondary);
+      background: var(--bg-card);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .layer-btn.active {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: #fff;
+      border-color: transparent;
+    }
+    .flow-canvas-wrap {
+      overflow-x: auto;
+      padding: 20px 16px;
+      background: var(--bg-muted);
+      border-radius: 12px;
+      border: 1px solid var(--color-light);
+      margin-bottom: 12px;
+    }
+    .flow-vertical { display: flex; flex-direction: column; gap: 0; }
+    .flow-branch-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-muted);
+      margin: 20px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--color-light);
+    }
+    .flow-branch-title:first-child { margin-top: 0; }
+    .flow-step-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 200px) 1fr;
+      gap: 12px;
+      align-items: stretch;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-light);
+      position: relative;
+      transition: opacity 0.25s, box-shadow 0.25s;
+    }
+    .flow-step-body { min-width: 0; }
+    .flow-layer-flujo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .flow-step-row:last-child { border-bottom: none; }
+    .flow-step-row.dimmed { opacity: 0.35; }
+    .flow-step-row.pq-pulse { animation: pulseRow 2s infinite; }
+    @keyframes pulseRow {
+      0% { box-shadow: inset 0 0 0 0 rgba(255, 17, 10, 0.35); }
+      50% { box-shadow: inset 4px 0 0 0 rgba(255, 17, 10, 0.6); }
+      100% { box-shadow: inset 0 0 0 0 rgba(255, 17, 10, 0.35); }
+    }
+    .flow-step-row.highlight-role { background: rgba(59, 130, 246, 0.06); border-radius: var(--radius); }
+    .flow-step-row.branch-indent { margin-left: 24px; padding-left: 16px; border-left: 3px solid var(--color-accent); }
+    .flow-step-head {
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      border: 2px solid var(--color-light);
+      background: var(--bg-card);
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.3;
+      position: relative;
+    }
+    .flow-step-head .step-num {
+      display: inline-block;
+      min-width: 1.5em;
+      font-size: 0.7rem;
+      color: var(--color-muted);
+      margin-right: 4px;
+    }
+    .flow-step-head.cliente { border-color: var(--color-cliente); }
+    .flow-step-head.equipo { border-color: var(--color-secondary); }
+    .flow-step-head.directores { border-color: var(--color-primary); }
+    .flow-step-head.revision { border-style: dashed; }
+    .flow-step-head.mixto {
+      border-color: var(--color-cliente);
+      box-shadow: inset 4px 0 0 0 var(--color-secondary);
+    }
+    .flow-col {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--color-light);
+    }
+    .flow-col-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-muted);
+      margin-bottom: 6px;
+    }
+    .flow-col.propuesto { border-left: 3px solid var(--color-success); }
+    .flow-col.actual { border-left: 3px solid var(--color-secondary); }
+    .flow-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+      position: relative;
+      min-height: 28px;
+    }
+    .flow-badges-row .badge-overlay { position: relative; top: auto; right: auto; }
+    .flow-step-head .star { font-size: 0.65rem; color: var(--color-primary); margin-left: 2px; }
+    @media (max-width: 960px) {
+      .flow-step-row { grid-template-columns: 1fr; }
+      .flow-layer-flujo { grid-template-columns: 1fr; }
+    }
+    .badge-overlay {
+      position: absolute;
+      top: -10px;
+      right: -8px;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.55rem;
+      font-weight: 700;
+      color: #fff;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .badge-pq { background: var(--color-primary); }
+    .badge-ia { background: var(--color-ia); }
+    .badge-kpi { background: var(--color-accent); color: #1a1a1a; }
+    .badge-prop { background: var(--color-success); font-size: 0.5rem; padding: 2px 4px; border-radius: 4px; }
+    .flow-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      font-size: 0.72rem;
+      color: var(--color-muted);
+      margin: 8px 0 12px;
+      align-items: center;
+    }
+    .flow-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .lg-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .detail-panel-flow {
+      background: var(--bg-card);
+      border: 1px solid var(--color-light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-height: 220px;
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.3s;
+    }
+    .detail-panel-flow.closed { max-height: 0; opacity: 0; border: none; padding: 0; }
+    .detail-panel-flow-inner {
+      padding: 16px 20px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+    }
+    .detail-panel-flow h4 { font-size: 0.95rem; margin-bottom: 8px; color: var(--color-text); }
+    .detail-panel-flow .quote {
+      font-style: italic;
+      border-left: 3px solid var(--color-accent);
+      padding-left: 12px;
+      color: var(--color-muted);
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+    .pq-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pq-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--color-light);
+      font-size: 0.7rem;
+      cursor: pointer;
+      background: var(--bg-card);
+    }
+    .pq-chip.active { background: rgba(255, 17, 10, 0.12); border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+    .branch-note { font-size: 0.7rem; color: var(--color-muted); margin: 8px 0 4px 100px; }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .main { padding: 24px 16px 64px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">Nicovita<br />Plan Operativo</div>
+        <div class="sidebar-actions">
+          <button type="button" class="btn-theme-toggle" id="btnTheme" aria-label="Cambiar tema claro u oscuro" title="Tema">◐</button>
+          <button type="button" class="btn-toggle-sidebar" id="btnSidebar" aria-label="Colapsar barra">≡</button>
+        </div>
+      </div>
+      <div class="nav-group-title">Plan de Confianza</div>
+      <a class="nav-link active" href="#plan-apertura" data-section="plan-apertura"><span class="nav-dot"></span><span>Apertura</span></a>
+      <a class="nav-link" href="#plan-marco" data-section="plan-marco"><span class="nav-dot"></span><span>Marco replicable</span></a>
+      <a class="nav-link" href="#plan-diagnostico" data-section="plan-diagnostico"><span class="nav-dot"></span><span>Diagnóstico</span></a>
+      <a class="nav-link" href="#plan-patron" data-section="plan-patron"><span class="nav-dot"></span><span>Patrón raíz</span></a>
+      <a class="nav-link" href="#plan-equipo" data-section="plan-equipo"><span class="nav-dot"></span><span>Equipo</span></a>
+      <a class="nav-link" href="#plan-kpis" data-section="plan-kpis"><span class="nav-dot"></span><span>KPIs</span></a>
+      <a class="nav-link" href="#plan-semanal" data-section="plan-semanal"><span class="nav-dot"></span><span>Plan semanal</span></a>
+      <a class="nav-link" href="#plan-renovacion" data-section="plan-renovacion"><span class="nav-dot"></span><span>Renovación (interno)</span></a>
+      <a class="nav-link" href="#plan-riesgos" data-section="plan-riesgos"><span class="nav-dot"></span><span>Riesgos</span></a>
+      <div class="nav-group-title">Flujo operativo</div>
+      <a class="nav-link" href="#flujo-operativo" data-section="flujo-operativo"><span class="nav-dot"></span><span>Diagrama interactivo</span></a>
+    </aside>
+    <main class="main" id="main">
+      <!-- P1 -->
+      <section class="section" id="plan-apertura">
+        <div class="hero-open">
+          <h1>La renovación se decide por confianza operativa. Este plan es nuestra prueba.</h1>
+          <p>Plan de Confianza Operativa — Nicovita · 30 días · Abril 2026 · Kickoff 7-abr-2026 · Cierre evaluación 7-may-2026</p>
+          <p style="margin-top:12px;font-size:0.9rem">Objetivo: demostrar con hechos medibles que la operación día a día funciona bajo el modelo consultivo. Lo que funcione aquí se replica en VitaPro y Trupal.</p>
+          <blockquote class="quote-hero">
+            <em>“No necesitas demostrar que eres más estratégico. Necesitas demostrar que eres más confiable.”</em> — Luis Holder
+          </blockquote>
+        </div>
+      </section>
+
+      <!-- P2 -->
+      <section class="section" id="plan-marco">
+        <h2 class="section-title">Proceso nuevo, modelo replicable</h2>
+        <p class="section-sub">No solo fortalecemos Nicovita — construimos el estándar para el grupo.</p>
+        <div class="marco-row">
+          <div class="marco-card active">
+            <span class="marco-badge">PILOTO</span>
+            <h3>Nicovita</h3>
+            <p style="font-size:0.85rem;color:var(--color-muted)">Activo · foco operativo + medición</p>
+          </div>
+          <span class="marco-arrow">→</span>
+          <div class="marco-card next">
+            <h3>VitaPro</h3>
+            <p style="font-size:0.85rem;color:var(--color-muted)">Próximo en la secuencia</p>
+          </div>
+          <span class="marco-arrow">→</span>
+          <div class="marco-card next">
+            <h3>Trupal</h3>
+            <p style="font-size:0.85rem;color:var(--color-muted)">Siguiente</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- P3 -->
+      <section class="section" id="plan-diagnostico">
+        <h2 class="section-title">Diagnóstico: diciembre 2025 → abril 2026</h2>
+        <p class="section-sub">Momentos clave en la cadena operativa (tono: oportunidad de mejora, no drama).</p>
+        <div class="timeline-h" id="timelineH">
+          <div class="timeline-node-wrap">
+            <div class="timeline-node c-green" data-tl="dic" role="button" tabindex="0" aria-label="Diciembre"></div>
+            <div class="timeline-label">Dic 2025</div>
+          </div>
+          <div class="timeline-node-wrap">
+            <div class="timeline-node c-orange" data-tl="ene" role="button" tabindex="0"></div>
+            <div class="timeline-label">Ene 2026</div>
+          </div>
+          <div class="timeline-node-wrap">
+            <div class="timeline-node c-orange-d" data-tl="feb" role="button" tabindex="0"></div>
+            <div class="timeline-label">Feb 2026</div>
+          </div>
+          <div class="timeline-node-wrap">
+            <div class="timeline-node c-red" data-tl="mar" role="button" tabindex="0"></div>
+            <div class="timeline-label">Mar–Abr 2026</div>
+          </div>
+        </div>
+        <div class="detail-panel" id="tlPanel">
+          <div class="detail-panel-inner" id="tlPanelInner"></div>
+        </div>
+      </section>
+
+      <!-- P4 -->
+      <section class="section" id="plan-patron">
+        <h2 class="section-title">Patrón raíz — cadena causal</h2>
+        <p class="section-sub">Clic en cada eslabón para ver la lógica y referencias. El incumplimiento del cliente detona; la falta de escalamiento perpetúa.</p>
+        <div class="chain-wrap" id="chainWrap"></div>
+      </section>
+
+      <!-- P5 -->
+      <section class="section" id="plan-equipo">
+        <h2 class="section-title">Estructura del equipo (plan 30 días)</h2>
+        <p class="section-sub">Roles y foco — alineado al kickoff con Luis Holder.</p>
+        <div class="team-grid">
+          <div class="team-card leader">
+            <h4>JC</h4>
+            <div class="role">Líder operativo</div>
+            <p style="font-size:0.88rem;margin-top:8px">Ordena cancha ambos lados, construye KPIs, escala.</p>
+          </div>
+          <div class="team-card">
+            <h4>Mercedes (Meche)</h4>
+            <div class="role">Supervisora de marca / QC</div>
+            <p style="font-size:0.88rem;margin-top:8px">100% calidad Nicovita, sin licitaciones.</p>
+          </div>
+          <div class="team-card">
+            <h4>Rodrigo / Daniel / Carlos</h4>
+            <div class="role">Revisión de contenido (interim)</div>
+            <p style="font-size:0.88rem;margin-top:8px">Cubren la vacante de Cristian hasta definir el reemplazo.</p>
+          </div>
+          <div class="team-card">
+            <h4>Luis Holder</h4>
+            <div class="role">Supervisión estratégica</div>
+            <p style="font-size:0.88rem;margin-top:8px">Presente en kickoff, supervisión semanal.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- P6 -->
+      <section class="section" id="plan-kpis">
+        <h2 class="section-title">KPIs principales</h2>
+        <p class="section-sub">Vista completa por foco. Conexión con KPIs existentes: revisar con Roder esta semana.</p>
+        <div class="kpi-group">
+          <div class="kpi-group-header cliente">Cliente</div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <h4>Días de retraso en feedback</h4>
+              <p class="kpi-meta">Cuánto tarda el cliente en devolver feedback sobre piezas.</p>
+              <p class="kpi-arrow">Baseline ~10–15 días → Meta semana 4: &lt;5 días</p>
+            </div>
+            <div class="kpi-card">
+              <h4>Requerimiento de planner a tiempo</h4>
+              <p class="kpi-meta">Llegada del requerimiento vs. fecha acordada (1ª semana del mes previo).</p>
+              <p class="kpi-arrow">Baseline: no (ej. abril +23 días) → Meta: 1ª semana del mes</p>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-group">
+          <div class="kpi-group-header equipo">Equipo</div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <h4>Rebotes / errores por entrega</h4>
+              <p class="kpi-meta">Correcciones necesarias tras entregar al cliente.</p>
+              <p class="kpi-arrow">3–5 por ciclo → &lt;2</p>
+            </div>
+            <div class="kpi-card">
+              <h4>Revisiones internas cumplidas</h4>
+              <p class="kpi-meta">Instancias de revisión realizadas vs. planificadas en Gantt.</p>
+              <p class="kpi-arrow">0 (eliminadas) → 100% en Gantt</p>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-group">
+          <div class="kpi-group-header proceso">Proceso</div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <h4>Reuniones de estatus</h4>
+              <p class="kpi-meta">Ritmo semanal de seguimiento con cliente.</p>
+              <p class="kpi-arrow">~50% → 100%</p>
+            </div>
+            <div class="kpi-card">
+              <h4>Transparencia cadena causal</h4>
+              <p class="kpi-meta">Visibilidad mutua de retrasos y calidad.</p>
+              <p class="kpi-arrow">Dashboard bidireccional cliente + equipo</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- P7 -->
+      <section class="section" id="plan-semanal">
+        <h2 class="section-title">Plan semana a semana</h2>
+        <p class="section-sub">7–13 abr · 14–20 · 21–27 · 28 abr – 4 may</p>
+        <div class="week-layout">
+          <div class="vertical-timeline" id="weekNodes"></div>
+          <div class="week-content">
+            <div class="week-legend" id="weekLegend">
+              <span><span class="action-badge reunion">Reunión</span> encuentros / estatus</span>
+              <span><span class="action-badge operativo">Operativo</span> trabajo día a día</span>
+              <span><span class="action-badge kpi">KPI</span> medición / dashboard</span>
+              <span><span class="action-badge decision">Decisión</span> acuerdos / definiciones</span>
+            </div>
+            <div class="week-content-grid" id="weekGrid"></div>
+            <div class="quick-win" id="weekQuick"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- P8 -->
+      <section class="section" id="plan-renovacion">
+        <h2 class="section-title">Temas para negociación de renovación</h2>
+        <p class="section-sub">Preparación interna — no compartir con cliente en esta fase.</p>
+        <div class="internal-section">
+          <div class="internal-banner">Para revisión interna — no compartir con cliente aún</div>
+          <div id="accordionRen"></div>
+        </div>
+      </section>
+
+      <!-- P9 -->
+      <section class="section" id="plan-riesgos">
+        <h2 class="section-title">Riesgos del plan</h2>
+        <p class="section-sub">Probabilidad, mitigación y seguimiento.</p>
+        <div id="risksStack"></div>
+      </section>
+
+      <!-- Flow -->
+      <section class="section flow-module" id="flujo-operativo">
+        <h2 class="section-title">Flujo operativo Nicovita</h2>
+        <p class="section-sub">Planner mensual en vista vertical: columna Actual vs. Propuesta. Cambia capa para puntos de quiebre o IA+KPIs. Usa el filtro por rol para ver qué te toca.</p>
+        <div class="flow-role-bar">
+          <div class="flow-role-bar-label">Filtrar por rol (prioritario)</div>
+          <div class="role-pills" id="rolePills" role="group" aria-label="Filtrar pasos por rol">
+            <button type="button" class="role-pill active" data-role="todos"><span class="dot todos"></span> Todos</button>
+            <button type="button" class="role-pill" data-role="paola"><span class="dot paola"></span> Paola (cliente)</button>
+            <button type="button" class="role-pill" data-role="mercedes"><span class="dot mercedes"></span> Mercedes</button>
+            <button type="button" class="role-pill" data-role="camila"><span class="dot camila"></span> Camila</button>
+            <button type="button" class="role-pill" data-role="diseno"><span class="dot diseno"></span> Diseño</button>
+            <button type="button" class="role-pill" data-role="directores"><span class="dot directores"></span> Directores</button>
+          </div>
+        </div>
+        <div class="flow-header-bar">
+          <div class="layer-toggles" id="layerToggles">
+            <button type="button" class="layer-btn active" data-layer="flujo">Flujo (Actual vs. propuesto)</button>
+            <button type="button" class="layer-btn" data-layer="quiebre">Puntos de quiebre</button>
+            <button type="button" class="layer-btn" data-layer="iaKpi">IA + KPIs</button>
+          </div>
+        </div>
+        <div class="pq-selector" id="pqSelector" hidden style="display:none"></div>
+        <div class="flow-canvas-wrap">
+          <div class="flow-vertical" id="flowVertical"></div>
+        </div>
+        <div class="flow-legend" id="flowLegend"></div>
+        <div class="detail-panel-flow" id="flowDetailPanel">
+          <div class="detail-panel-flow-inner" id="flowDetailInner">
+            <p style="margin:0;color:var(--color-muted);font-size:0.88rem">Haz clic en un paso del diagrama para ver el detalle según la capa activa.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <button type="button" class="callout-trigger" id="calloutBtn" aria-label="Ideas para reuniones con cliente" title="Ideas cliente">💡</button>
+  <div class="callout-panel" id="calloutPanel" aria-hidden="true">
+    <button type="button" id="calloutClose" style="float:right;border:none;background:none;font-size:1.2rem;cursor:pointer">✕</button>
+    <h3>Ideas para reuniones con cliente</h3>
+    <p style="font-size:0.85rem;color:var(--color-muted)">Preguntas para explorar con Paola (kickoff 7-abr)</p>
+    <div class="callout-item"><span>1</span> ¿Qué cambió de diciembre a enero que hizo dejar de cumplir fechas acordadas?</div>
+    <div class="callout-item"><span>2</span> ¿Por qué se cancelaron los estatus de febrero? ¿Formato o agenda?</div>
+    <div class="callout-item"><span>3</span> ¿Conciencia de que el requerimiento de abril llegó ~23 días tarde y comprime la cadena?</div>
+    <div class="callout-item"><span>4</span> ¿Qué necesitarían para que el estatus semanal sea imperdible?</div>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+
+  const STATE = {
+    activeSection: "plan-apertura",
+    theme: "light",
+    activeLayer: "flujo",
+    selectedStep: null,
+    selectedPQ: null,
+    activeRole: "todos",
+    sidebarCollapsed: false,
+    activeTimeline: null,
+    activeChain: null,
+    activeWeek: 1
+  };
+
+  const TL_DATA = {
+    dic: {
+      title: "Diciembre 2025 — referencia positiva",
+      bullets: ["Nuevo flujo post-ajustes de noviembre", "Cliente entregó requerimiento a tiempo", "Revisiones internas cumplidas", "Paola destacó plan ordenado"],
+      highlight: "Resultado: cero rebotes significativos, entrega a tiempo",
+      fuente: "Contexto operativo acordado en plan 30 días"
+    },
+    ene: {
+      title: "Enero 2026 — desajuste en plazos",
+      bullets: ["Cliente dejó de cumplir fechas de aprobación", "Escalamientos por correo sin cierre", "Equipo atribuye a “alineación de año”"],
+      highlight: "No fue un cambio interno solo: el cliente dejó de hacer su parte y el equipo dejó de escalar",
+      fuente: "Diagnóstico plan confianza"
+    },
+    feb: {
+      title: "Febrero 2026 — desfases y coordinación",
+      bullets: ["Varias reuniones de estatus no se realizaron", "Sin estatus, menos mecanismo de orden ante alta carga", "Eventos (p. ej. feria) desalinean calendario"],
+      highlight: "Área que requiere atención en coordinación y ritmo",
+      fuente: "Plan confianza — tono factual"
+    },
+    mar: {
+      title: "Marzo–abril 2026 — operación comprimida",
+      bullets: ["Requerimiento de abril con retraso significativo vs. fecha acordada", "Tiempos de diseño comprimidos", "Revisiones internas no alcanzadas por tiempo", "Vacante en supervisión de contenido"],
+      highlight: "Cadena causal visible: retraso inicial → compresión → menos filtros → más fricción en calidad",
+      fuente: "Plan confianza + reunión JC×Mercedes"
+    }
+  };
+
+  const CHAIN_BLOCKS = [
+    { id: "c1", text: "Cliente no cumple plazo acordado", evidence: "Mercedes, 06-abr — requerimiento debía 1-mar, llegó 24-mar.", date: "06-abr-2026" },
+    { id: "c2", text: "Tiempos de ejecución se comprimen", evidence: "Gantt y diseño con menos días hábiles de los planificados.", date: "Plan confianza" },
+    { id: "c3", text: "Se eliminan o acortan revisiones internas", evidence: "Mercedes — si se eliminan, “es donde surge el error, porque no tenemos todos los ojos puestos.”", date: "06-abr-2026" },
+    { id: "c4", text: "Errores visibles para el cliente; más rebotes", evidence: "Patrón: menos filtro interno → más correcciones al cliente.", date: "Diagnóstico" },
+    { id: "c5", text: "Baja de moral y menos escalamiento → ciclo se perpetúa", evidence: "Cadena acordada: falta de escalamiento perpetúa el patrón.", date: "Plan confianza" }
+  ];
+
+  const WEEKS = [
+    {
+      id: 1,
+      label: "S1",
+      range: "7–13 abr",
+      cliente: [
+        { t: "Kickoff con Luis + JC + Mercedes", type: "reunion" },
+        { t: "Refrescar acuerdos que funcionaron (dic)", type: "reunion" },
+        { t: "Plantear dashboard KPIs bidireccional", type: "kpi" },
+        { t: "Preguntar cancelaciones de estatus", type: "reunion" },
+        { t: "Confirmar deadline requerimiento mayo (máx. 7-abr)", type: "decision" },
+        { t: "Proponer estatus semanal inamovible", type: "operativo" }
+      ],
+      interno: [
+        { t: "Definir firmante revisiones (Rodrigo o Daniel)", type: "decision" },
+        { t: "Reunión Roder: KPIs en ClickUp", type: "reunion" },
+        { t: "Freelancer Carlos/Karen — data fees vs. realidad", type: "operativo" },
+        { t: "Mercedes: revisiones en Gantt abril (color)", type: "kpi" },
+        { t: "Whiteboard ClickUp — JC domina flujo", type: "operativo" },
+        { t: "Baseline errores/retrasos", type: "kpi" }
+      ],
+      quick: "Quick win: mensaje post-reunión a Paola/Cristel — tono no defensivo (POST-REU Luis)."
+    },
+    {
+      id: 2,
+      label: "S2",
+      range: "14–20 abr",
+      cliente: [
+        { t: "Estatus semanal #1 sin falta", type: "reunion" },
+        { t: "Primer reporte visual retraso cliente vs. errores equipo", type: "kpi" },
+        { t: "Si hay pieza “limpia” → evidenciar", type: "operativo" }
+      ],
+      interno: [
+        { t: "Primer corte dashboard KPIs", type: "kpi" },
+        { t: "Revisión contenido S3–S4 con firmante", type: "operativo" },
+        { t: "Estado freelancer / escalar a Karen", type: "decision" },
+        { t: "Mercedes: temas inducción técnica", type: "operativo" },
+        { t: "Agentes IA calidad — revisión", type: "operativo" }
+      ],
+      quick: "Quick win: cuadro semanal de incidencias — primera versión."
+    },
+    {
+      id: 3,
+      label: "S3",
+      range: "21–27 abr",
+      cliente: [
+        { t: "Estatus #2", type: "reunion" },
+        { t: "Dashboard: tendencia S1 vs. S2", type: "kpi" },
+        { t: "Celebrar si requerimiento mayo llegó a tiempo; si no, escalar con datos", type: "kpi" }
+      ],
+      interno: [
+        { t: "Segundo corte dashboard — ¿tendencia baja?", type: "kpi" },
+        { t: "Diagnóstico lado cliente vs. equipo", type: "decision" },
+        { t: "¿Revisiones restauradas reducen rebotes?", type: "kpi" },
+        { t: "Caso reprocesos para formulario ingreso", type: "operativo" },
+        { t: "Consolidar comentarios Paola en PPTs", type: "operativo" }
+      ],
+      quick: "Quick win: comparativa visual “así estábamos / así estamos”."
+    },
+    {
+      id: 4,
+      label: "S4",
+      range: "28 abr – 4 may",
+      cliente: [
+        { t: "Estatus #3", type: "reunion" },
+        { t: "Dashboard final 4 semanas", type: "kpi" },
+        { t: "Cierre: logros cuando ambos cumplen", type: "reunion" },
+        { t: "Pre-negociación: capacitaciones + ClickUp cliente", type: "reunion" }
+      ],
+      interno: [
+        { t: "Evaluación KPIs", type: "kpi" },
+        { t: "Blueprint qué funcionó / no", type: "operativo" },
+        { t: "VitaPro vs. Trupal — qué replica primero", type: "decision" },
+        { t: "Reporte a Luis + renovación", type: "reunion" },
+        { t: "Evaluar continuidad freelancer", type: "decision" }
+      ],
+      quick: "Entregable: blueprint replicable (proceso + KPIs + herramientas + roles)."
+    }
+  ];
+
+  const REN_ITEMS = [
+    { t: "ClickUp para cliente", d: "Paola entra a ClickUp; reducir dependencia de Excel de estatus.", st: "En preparación" },
+    { t: "Capacitaciones técnicas", d: "Sesiones con asesores Nicovita: portafolio, alimentación temprana/engorde.", st: "Pendiente" },
+    { t: "Formulario de ingreso", d: "Pedidos tipificados, campos obligatorios → menos idas y vueltas.", st: "Pendiente" },
+    { t: "Ajuste fees vs. realidad", d: "Scopes vs. carga compartida entre marcas — alinear expectativas.", st: "En análisis" },
+    { t: "Reemplazo perfil contenidos", d: "Líder de contenidos B2B (vacante Cristian).", st: "Definición" }
+  ];
+
+  const RISKS = [
+    { title: "Paola no cumple fechas otra vez", prob: "alta", level: "crit", mit: "Dashboard bidireccional con datos; accountability explícita." },
+    { title: "No se consigue freelancer", prob: "media", level: "high", mit: "Escalar a Karen con sustento numérico fees vs. carga." },
+    { title: "Rodrigo/Daniel no se involucran en revisiones", prob: "media", level: "high", mit: "JC compromete directamente; Luis refuerza en kickoff." },
+    { title: "ClickUp no genera dashboards necesarios", prob: "baja", level: "med", mit: "Plan B: seguimiento manual Excel / herramienta externa." },
+    { title: "Mercedes sobrecargada", prob: "media-alta", level: "crit", mit: "Distribuir QC; priorizar foco Nicovita; apoyo transversal del equipo." }
+  ];
+
+  const FLOW_STEPS = {
+    s1: { num: "①", short: "Req. planners", actor: "mixto", roles: ["paola", "mercedes"], revision: false },
+    s2: { num: "②", short: "Desarrollo estratégico", actor: "equipo", roles: ["mercedes", "camila", "directores"], revision: false },
+    s3: { num: "③", short: "Presentación + CB", actor: "mixto", roles: ["paola", "mercedes", "camila", "directores"], revision: false },
+    s4: { num: "④", short: "Ajustes post-pres.", actor: "equipo", roles: ["camila", "mercedes"], revision: false },
+    s5: { num: "⑤", short: "Bocetos S1–S2", actor: "equipo", roles: ["camila", "mercedes"], revision: false },
+    s6: { num: "⑥", short: "Rev. interna S1–S2", actor: "directores", roles: ["mercedes", "diseno", "directores"], revision: true },
+    s7: { num: "⑦", short: "Rev. Paola S1–S2", actor: "cliente", roles: ["paola", "mercedes"], revision: false },
+    s8: { num: "⑧", short: "Ajustes + OK pauta", actor: "equipo", roles: ["mercedes", "camila"], revision: false },
+    s9: { num: "⑨", short: "Diseño + anim. S1–S2", actor: "equipo", roles: ["diseno", "mercedes"], revision: false },
+    s10: { num: "⑩", short: "Rev. interna pre-entrega", actor: "directores", roles: ["mercedes", "diseno", "directores"], revision: true },
+    s11: { num: "⑪", short: "Entrega S1–S2", actor: "cliente", roles: ["paola", "mercedes"], revision: false },
+    s5b: { num: "⑤b", short: "Bocetos S3–S4", actor: "equipo", roles: ["camila", "mercedes", "directores"], revision: false },
+    s6b: { num: "⑥b", short: "Rev. interna S3–S4", actor: "directores", roles: ["mercedes", "diseno", "directores"], revision: true },
+    s7b: { num: "⑦b", short: "Rev. Paola S3–S4", actor: "cliente", roles: ["paola", "mercedes"], revision: false },
+    s8b: { num: "⑧b", short: "Ajustes + OK S3–S4", actor: "equipo", roles: ["mercedes", "camila"], revision: false },
+    s9b: { num: "⑨b", short: "Diseño + anim. S3–S4", actor: "equipo", roles: ["diseno", "mercedes"], revision: false },
+    s10b: { num: "⑩b", short: "Rev. interna S3–S4", actor: "directores", roles: ["mercedes", "diseno", "directores"], revision: true },
+    s11b: { num: "⑪b", short: "Entrega S3–S4", actor: "cliente", roles: ["paola", "mercedes"], revision: false }
+  };
+
+  const FLOW_DETAIL = {
+    s1: {
+      actual: { estado: "Requerimiento debe llegar día 1 del mes previo; en práctica suele llegar tarde (ej. abril +23 días).", quien: "Paola envía; Mercedes recibe y valida.", tiempo: "Ideal: a tiempo · Real: variable", propuesta: "Gantt con deadline explícita; escalar si +3 días sin requerimiento.", ia: "Alerta D-5, D-3, D-1; formulario tipificado.", kpi: "Días de retraso en requerimiento — meta 0." },
+      pq: "PQ5"
+    },
+    s2: {
+      actual: { estado: "2 días hábiles para bajar estrategia; vacante Cristian afecta claridad de supervisión.", quien: "Camila desarrolla; Rodrigo/Daniel/Carlos por definir.", tiempo: "2 días hábiles", propuesta: "Firmante interino definido esta semana.", ia: "—", kpi: "¿Se cumplió el desarrollo en ventana asignada?" },
+      pq: null
+    },
+    s3: {
+      actual: { estado: "Reunión de alineación estratégica y cuadro blanco.", quien: "Paola, Mercedes, Camila, JC según aplique.", tiempo: "Instancia recurrente", propuesta: "Reunión inamovible; si se cancela, JC escala.", ia: "—", kpi: "Estatus/reuniones cumplidas — meta 100%." },
+      pq: "PQ4"
+    },
+    s4: {
+      actual: { estado: "1 día para incorporar feedback de la presentación.", quien: "Camila ajusta; Mercedes valida.", tiempo: "1 día hábil", propuesta: "—", ia: "—", kpi: "—" },
+      pq: null
+    },
+    s5: {
+      actual: { estado: "5 días hábiles bocetos S1–S2.", quien: "Camila contenido; Mercedes QC técnico.", tiempo: "5 días hábiles", propuesta: "—", ia: "QC automático datos técnicos vs. base conocimiento.", kpi: "Errores técnicos detectados por cliente → tendencia a 0." },
+      pq: "PQ3"
+    },
+    s6: {
+      actual: { estado: "Revisión interna antes de cliente; se ha omitido por compresión.", quien: "Mercedes, Carlos/Rit, Rodrigo/Daniel.", tiempo: "Según Gantt", propuesta: "Visible en Gantt; invitación explícita directores.", ia: "Verificador pre-revisión.", kpi: "Revisiones internas cumplidas — meta 100%." },
+      pq: "PQ1"
+    },
+    s7: {
+      actual: { estado: "1–2 días feedback Paola; retrasos comprimen downstream.", quien: "Paola revisa; Mercedes gestiona.", tiempo: "1–2 días", propuesta: "Dashboard bidireccional días de retraso feedback.", ia: "Clasificador feedback; verificador coherencia.", kpi: "Días de retraso feedback; contradicciones documentadas." },
+      pq: "PQ3"
+    },
+    s8: {
+      actual: { estado: "1 día cierre pauta tras feedback.", quien: "Mercedes, Camila.", tiempo: "1 día (a menudo comprimido)", propuesta: "—", ia: "—", kpi: "—" },
+      pq: null
+    },
+    s9: {
+      actual: { estado: "5 días hábiles diseño/animación; se comprime con retrasos acumulados.", quien: "Carlos, Rit, Diego.", tiempo: "5 días (comprimible)", propuesta: "Freelancer temporal sustentado con data.", ia: "—", kpi: "Carga real vs. scope; días de ciclo diseño." },
+      pq: "PQ2"
+    },
+    s10: {
+      actual: { estado: "Último filtro antes de entregar a cliente.", quien: "Directores + Mercedes + diseño.", tiempo: "Según plan", propuesta: "No negociable; visible en calendario.", ia: "Verificador pre-revisión.", kpi: "Rebotes por entrega ≤2." },
+      pq: "PQ1"
+    },
+    s11: {
+      actual: { estado: "Entrega final S1–S2 a Paola.", quien: "Mercedes entrega; Paola aprueba publicación.", tiempo: "Cierre bloque", propuesta: "—", ia: "Generador borrador estatus desde ClickUp.", kpi: "Días de ciclo total." },
+      pq: null
+    },
+    s5b: {
+      actual: { estado: "Bocetos S3–S4 en paralelo con diseño S1–S2.", quien: "Camila; supervisión Rodrigo/Daniel.", tiempo: "5 días hábiles", propuesta: "Igual que ⑤", ia: "QC automático", kpi: "Mismo que ⑤" },
+      pq: "PQ3"
+    },
+    s6b: {
+      actual: { estado: "Revisión interna S3–S4.", quien: "Mismo comité que ⑥", tiempo: "—", propuesta: "RESTAURADA en capa propuesta", ia: "Verificador", kpi: "Revisiones cumplidas" },
+      pq: "PQ1"
+    },
+    s7b: {
+      actual: { estado: "Feedback Paola S3–S4.", quien: "Paola, Mercedes", tiempo: "—", propuesta: "Dashboard", ia: "Clasificador", kpi: "Retraso feedback" },
+      pq: "PQ3"
+    },
+    s8b: {
+      actual: { estado: "Ajustes y OK pauta S3–S4.", quien: "Mercedes, Camila", tiempo: "—", propuesta: "—", ia: "—", kpi: "—" },
+      pq: null
+    },
+    s9b: {
+      actual: { estado: "Diseño/animación S3–S4; nota whiteboard: piezas hasta cierta fecha, resto en bloque 2.", quien: "Carlos, Rit, Diego", tiempo: "5 días comprimibles", propuesta: "Freelancer", ia: "—", kpi: "Mismo que ⑨" },
+      pq: "PQ2"
+    },
+    s10b: {
+      actual: { estado: "Revisión final pre-entrega S3–S4.", quien: "Directores", tiempo: "—", propuesta: "RESTAURADA", ia: "Verificador", kpi: "Rebotes" },
+      pq: "PQ1"
+    },
+    s11b: {
+      actual: { estado: "Entrega final S3–S4; cierre ciclo mensual.", quien: "Paola, Mercedes", tiempo: "—", propuesta: "—", ia: "Estatus automático", kpi: "Ciclo total" },
+      pq: null
+    }
+  };
+
+  const PQS = {
+    PQ1: {
+      title: "PQ1 — Revisiones internas eliminadas",
+      steps: ["s6", "s10", "s6b", "s10b"],
+      desc: "Bajo presión de tiempo se sacrifican instancias de control; directores no siempre veían cuándo participar.",
+      impacto: "Errores llegan al cliente; rebotes; menor confianza.",
+      cita: "Mercedes, 06-abr — “si todo eso se elimina, es donde surge el error, porque no tenemos todos los ojos puestos.”"
+    },
+    PQ2: {
+      title: "PQ2 — Recursos de diseño compartidos",
+      steps: ["s9", "s9b"],
+      desc: "Fees asumen dedicación exclusiva; en la práctica el equipo atiende varias marcas y urgencias.",
+      impacto: "Cuellos de botella; compresión de fases siguientes.",
+      cita: "Mercedes — “si revisamos scope por scope, cada uno tiene diseñadores al 100%, y eso en la realidad no es cierto.”"
+    },
+    PQ3: {
+      title: "PQ3 — Información técnica / capacitación",
+      steps: ["s5", "s5b", "s7", "s7b"],
+      desc: "Portafolio B2B complejo; a veces feedback contradictorio con brochures.",
+      impacto: "Rebotes, retrabajo, demoras.",
+      cita: "Mercedes — “pregúntale a Daniel si sabe el portafolio completo…”"
+    },
+    PQ4: {
+      title: "PQ4 — Estatus cancelados",
+      steps: ["s3"],
+      desc: "Sin ritmo semanal, los desfases se acumulan sin corrección temprana.",
+      impacto: "Pérdida de mecanismo de orden.",
+      cita: "Mercedes — “los estatus mal que bien ayudan a mantener al cliente en orden.”"
+    },
+    PQ5: {
+      title: "PQ5 — Requerimiento tardío",
+      steps: ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s5b", "s6b", "s7b", "s8b", "s9b", "s10b", "s11b"],
+      desc: "Si el requerimiento no llega a tiempo, toda la cadena se comprime.",
+      impacto: "Detonante de la cascada completa.",
+      cita: "Mercedes — “el de marzo tuvo que haberme llegado el 1 de marzo, pero me llegó el 24.”"
+    }
+  };
+
+  function stepParticipates(stepId, role) {
+    if (role === "todos") return true;
+    if (role === "mercedes") return true;
+    var R = FLOW_STEPS[stepId].roles;
+    if (role === "directores") {
+      return R.indexOf("directores") !== -1 || stepId === "s3" || stepId === "s2";
+    }
+    return R.indexOf(role) !== -1;
+  }
+
+  function renderChain() {
+    var wrap = document.getElementById("chainWrap");
+    wrap.innerHTML = "";
+    CHAIN_BLOCKS.forEach(function (b, i) {
+      if (i > 0) {
+        var a = document.createElement("div");
+        a.className = "chain-arrow";
+        wrap.appendChild(a);
+      }
+      var div = document.createElement("div");
+      div.className = "chain-block";
+      div.dataset.chain = b.id;
+      div.textContent = b.text;
+      wrap.appendChild(div);
+      var ev = document.createElement("div");
+      ev.className = "evidence-footer";
+      ev.id = "ev-" + b.id;
+      ev.innerHTML = "<strong>" + b.date + "</strong><br/>" + b.evidence;
+      wrap.appendChild(ev);
+    });
+    var arr = document.createElement("div");
+    arr.className = "chain-arrow";
+    wrap.appendChild(arr);
+    var fin = document.createElement("div");
+    fin.className = "chain-block chain-final";
+    fin.dataset.chain = "ruptura";
+    fin.innerHTML = "RUPTURA DEL CICLO<br/><span style=\"font-size:0.85rem;font-weight:400\">Plan: medir ambos lados, restaurar revisiones, dashboard bidireccional, escalamiento claro.</span>";
+    wrap.appendChild(fin);
+  }
+
+  function renderWeeks() {
+    var nodes = document.getElementById("weekNodes");
+    var grid = document.getElementById("weekGrid");
+    var qw = document.getElementById("weekQuick");
+    nodes.innerHTML = "";
+    WEEKS.forEach(function (w) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "week-node " + (w.id === STATE.activeWeek ? "active" : "inactive");
+      b.textContent = w.label;
+      b.dataset.week = w.id;
+      nodes.appendChild(b);
+    });
+    function actionLine(item) {
+      var lab = { reunion: "Reunión", operativo: "Operativo", kpi: "KPI", decision: "Decisión" };
+      var x = typeof item === "string" ? { t: item, type: "operativo" } : item;
+      return "<div class=\"check-item\"><span class=\"action-badge " + x.type + "\">" + lab[x.type] + "</span> " + x.t + "</div>";
+    }
+    function showWeek(id) {
+      var week = WEEKS.filter(function (w) { return w.id === id; })[0];
+      grid.innerHTML = "<div class=\"column-cliente\"><h4>Con cliente</h4>" + week.cliente.map(actionLine).join("") + "</div><div class=\"column-interno\"><h4>Interno</h4>" + week.interno.map(actionLine).join("") + "</div>";
+      qw.innerHTML = "<strong>Quick win visible</strong><br/>" + week.quick;
+    }
+    showWeek(STATE.activeWeek);
+    nodes.addEventListener("click", function (e) {
+      var t = e.target.closest(".week-node");
+      if (!t) return;
+      var id = parseInt(t.dataset.week, 10);
+      STATE.activeWeek = id;
+      nodes.querySelectorAll(".week-node").forEach(function (n) {
+        n.className = "week-node inactive";
+      });
+      t.className = "week-node active";
+      showWeek(id);
+    });
+  }
+
+  function renderAccordion() {
+    var el = document.getElementById("accordionRen");
+    el.innerHTML = REN_ITEMS.map(function (item, i) {
+      return "<div class=\"accordion-item\"><div class=\"accordion-header\" data-acc=\"" + i + "\">" + item.t + "<span>+</span></div><div class=\"accordion-body\" id=\"acc-body-" + i + "\"><div class=\"accordion-body-inner\">" + item.d + "<br/><br/><em>Estado:</em> " + item.st + "</div></div></div>";
+    }).join("");
+    el.addEventListener("click", function (e) {
+      var h = e.target.closest(".accordion-header");
+      if (!h) return;
+      var i = h.dataset.acc;
+      var body = document.getElementById("acc-body-" + i);
+      var open = body.classList.contains("open");
+      el.querySelectorAll(".accordion-body").forEach(function (b) { b.classList.remove("open"); });
+      el.querySelectorAll(".accordion-header span").forEach(function (s) { s.textContent = "+"; });
+      if (!open) {
+        body.classList.add("open");
+        h.querySelector("span").textContent = "−";
+      }
+    });
+  }
+
+  function renderRisks() {
+    document.getElementById("risksStack").innerHTML = RISKS.map(function (r) {
+      var cls = r.level === "crit" ? "crit" : r.level === "high" ? "high" : "med";
+      var badge = r.prob.indexOf("alta") !== -1 ? "badge-alta" : r.prob === "baja" ? "badge-baja" : "badge-media";
+      return "<div class=\"risk-card " + cls + "\"><strong>" + r.title + "</strong><div><span class=\"badge " + badge + "\">" + r.prob + "</span></div><p style=\"font-size:0.88rem;margin:0\">" + r.mit + "</p></div>";
+    }).join("");
+  }
+
+  function escapeHtml(s) {
+    if (!s) return "";
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function buildFlowStepRow(id, branch) {
+    var fs = FLOW_STEPS[id];
+    var fd = FLOW_DETAIL[id];
+    var rev = fs.revision ? " <span class=\"star\" title=\"Revisión interna\">★</span>" : "";
+    var headCls = "flow-step-head " + fs.actor + (fs.revision ? " revision" : "");
+    var br = branch ? " flow-step-row branch-indent" : "";
+    var pqNote = fd.pq ? ("PQ asociado: " + fd.pq) : "Sin PQ específico en este paso.";
+    var iaKpiHtml = "<div class=\"flow-col\"><div class=\"flow-col-label\">IA y seguimiento</div><p><strong>IA:</strong> " + escapeHtml(fd.actual.ia) + "</p><p><strong>KPI:</strong> " + escapeHtml(fd.actual.kpi) + "</p><div class=\"flow-badges-row\" data-ia-kpi-badges=\"" + id + "\"></div></div>";
+    return (
+      "<div class=\"flow-step-row" + br + "\" data-step=\"" + id + "\">" +
+      "<div class=\"" + headCls + "\" role=\"button\" tabindex=\"0\" data-step=\"" + id + "\">" +
+      "<span class=\"step-num\">" + id.slice(1) + "</span>" + fs.num + " " + escapeHtml(fs.short) + rev +
+      "</div>" +
+      "<div class=\"flow-step-body\">" +
+      "<div class=\"flow-layer-flujo\">" +
+      "<div class=\"flow-col actual\"><div class=\"flow-col-label\">Actual</div>" + escapeHtml(fd.actual.estado) + "</div>" +
+      "<div class=\"flow-col propuesto\"><div class=\"flow-col-label\">Propuesto</div>" + escapeHtml(fd.actual.propuesta) + "</div>" +
+      "</div>" +
+      "<div class=\"flow-layer-quiebre\" hidden>" +
+      "<div class=\"flow-col actual\"><div class=\"flow-col-label\">Contexto actual</div>" + escapeHtml(fd.actual.estado) + "<p style=\"font-size:0.72rem;margin-top:8px;color:var(--color-muted)\">" + escapeHtml(pqNote) + "</p></div>" +
+      "</div>" +
+      "<div class=\"flow-layer-iaKpi\" hidden>" + iaKpiHtml + "</div>" +
+      "</div></div>"
+    );
+  }
+
+  function renderFlowDiagram() {
+    var container = document.getElementById("flowVertical");
+    var ids1 = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11"];
+    var ids2 = ["s5b", "s6b", "s7b", "s8b", "s9b", "s10b", "s11b"];
+    var html = "<div class=\"flow-branch-title\">Bloque 1 — Semanas 1–2 (S1–S2)</div>";
+    html += ids1.map(function (id) { return buildFlowStepRow(id, false); }).join("");
+    html += "<div class=\"flow-branch-title\">Bloque 2 — Semanas 3–S4 (paralelo)</div>";
+    html += ids2.map(function (id) { return buildFlowStepRow(id, true); }).join("");
+    container.innerHTML = html;
+    container.setAttribute("data-layer", STATE.activeLayer);
+    updateFlowVisuals();
+  }
+
+  function updateFlowLegend() {
+    var layer = STATE.activeLayer;
+    var base = "<span><span class=\"lg-dot\" style=\"background:var(--color-cliente)\"></span>Cliente</span><span><span class=\"lg-dot\" style=\"background:var(--color-secondary)\"></span>Ingenia equipo</span><span><span class=\"lg-dot\" style=\"background:var(--color-primary)\"></span>Directores / revisiones</span><span>★ Revisión interna</span>";
+    if (layer === "quiebre") base += "<span><span class=\"lg-dot\" style=\"background:var(--color-primary)\"></span>Paso afectado (PQ)</span>";
+    if (layer === "flujo") base += "<span>Columna Actual vs. Propuesto</span>";
+    if (layer === "iaKpi") base += "<span>IA oportunidades</span><span>KPI por paso</span>";
+    document.getElementById("flowLegend").innerHTML = base;
+  }
+
+  function updateFlowVisuals() {
+    var layer = STATE.activeLayer;
+    var role = STATE.activeRole;
+    var pq = STATE.selectedPQ;
+    var container = document.getElementById("flowVertical");
+    if (container) container.setAttribute("data-layer", layer);
+
+    document.querySelectorAll(".flow-step-row").forEach(function (row) {
+      var id = row.dataset.step;
+      row.classList.remove("dimmed", "highlight-role", "pq-pulse");
+      var qf = row.querySelector(".flow-layer-flujo");
+      var qq = row.querySelector(".flow-layer-quiebre");
+      var qi = row.querySelector(".flow-layer-iaKpi");
+      if (qf) qf.hidden = layer !== "flujo";
+      if (qq) qq.hidden = layer !== "quiebre";
+      if (qi) qi.hidden = layer !== "iaKpi";
+
+      if (layer === "quiebre" && pq && PQS[pq]) {
+        var affected = PQS[pq].steps.indexOf(id) !== -1;
+        if (!affected) row.classList.add("dimmed");
+        else row.classList.add("pq-pulse");
+      } else if (layer === "quiebre" && !pq) {
+        row.classList.add("dimmed");
+      }
+
+      var participates = stepParticipates(id, role);
+      if (role !== "todos" && !participates) {
+        row.classList.remove("pq-pulse");
+        row.classList.add("dimmed");
+      } else if (role !== "todos" && participates) {
+        row.classList.add("highlight-role");
+      }
+
+      var badgeSlot = row.querySelector("[data-ia-kpi-badges=\"" + id + "\"]");
+      if (badgeSlot) {
+        badgeSlot.innerHTML = "";
+        if (layer === "iaKpi") {
+          var iaMap = { s1: 1, s5: 1, s5b: 1, s6: 1, s6b: 1, s7: 1, s7b: 1, s10: 1, s10b: 1, s11: 1, s11b: 1 };
+          var k = FLOW_DETAIL[id].actual.kpi;
+          if (iaMap[id]) {
+            var sp = document.createElement("span");
+            sp.className = "badge-overlay badge-ia";
+            sp.textContent = "IA";
+            badgeSlot.appendChild(sp);
+          }
+          if (k && k !== "—") {
+            var sk = document.createElement("span");
+            sk.className = "badge-overlay badge-kpi";
+            sk.textContent = "KPI";
+            sk.title = k;
+            badgeSlot.appendChild(sk);
+          }
+        }
+      }
+    });
+    updateFlowLegend();
+  }
+
+  function renderPQSelector() {
+    var bar = document.getElementById("pqSelector");
+    if (STATE.activeLayer !== "quiebre") {
+      bar.hidden = true;
+      bar.style.display = "none";
+      STATE.selectedPQ = null;
+      return;
+    }
+    bar.hidden = false;
+    bar.style.display = "flex";
+    bar.innerHTML = ["PQ1", "PQ2", "PQ3", "PQ4", "PQ5"].map(function (p) {
+      return "<button type=\"button\" class=\"pq-chip " + (STATE.selectedPQ === p ? "active" : "") + "\" data-pq=\"" + p + "\" title=\"" + PQS[p].title.replace(/"/g, "&quot;") + "\">" + p + "</button>";
+    }).join("");
+  }
+
+  function showFlowDetail(stepId) {
+    var panel = document.getElementById("flowDetailPanel");
+    var inner = document.getElementById("flowDetailInner");
+    var layer = STATE.activeLayer;
+    var fd = FLOW_DETAIL[stepId];
+    var fs = FLOW_STEPS[stepId];
+    if (!fd) return;
+    var html = "<h4>" + fs.num + " " + fs.short + "</h4>";
+    var role = STATE.activeRole;
+    if (role !== "todos") {
+      html += "<p><strong>Tu rol en este paso:</strong> " + (stepParticipates(stepId, role) ? "Participación activa según filtro seleccionado." : "Sin participación directa en este paso con el filtro actual.") + "</p>";
+    }
+    if (layer === "flujo") {
+      html += "<p><strong>Estado:</strong> " + escapeHtml(fd.actual.estado) + "</p><p><strong>Quién:</strong> " + escapeHtml(fd.actual.quien) + "</p><p><strong>Tiempo:</strong> " + escapeHtml(fd.actual.tiempo) + "</p><p><strong>Propuesta:</strong> " + escapeHtml(fd.actual.propuesta) + "</p>";
+    } else if (layer === "quiebre" && STATE.selectedPQ) {
+      var P = PQS[STATE.selectedPQ];
+      var hit = P.steps.indexOf(stepId) !== -1;
+      html += "<p><strong>" + P.title + "</strong></p>";
+      if (hit) {
+        html += "<p>" + P.desc + "</p><p><strong>Impacto:</strong> " + P.impacto + "</p><div class=\"quote\">" + P.cita + "</div>";
+      } else {
+        html += "<p>Este paso no está resaltado para el PQ seleccionado (en <strong>PQ5</strong> toda la cadena se ve afectada en cascada).</p>";
+      }
+    } else if (layer === "quiebre") {
+      html += "<p>Selecciona un punto de quiebre arriba para iluminar pasos y ver detalle.</p>";
+    } else if (layer === "iaKpi") {
+      html += "<p><strong>IA:</strong> " + escapeHtml(fd.actual.ia) + "</p><p><strong>KPI:</strong> " + escapeHtml(fd.actual.kpi) + "</p><p style=\"font-size:0.8rem;color:var(--color-muted)\">Conexión con KPIs existentes: revisar con Roder.</p>";
+    }
+    inner.innerHTML = html + "<p style=\"margin-top:12px\"><button type=\"button\" id=\"flowDetailClose\" style=\"border:none;background:var(--color-light);color:var(--color-text);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:0.8rem\">Cerrar panel</button></p>";
+    panel.classList.remove("closed");
+    var closeBtn = document.getElementById("flowDetailClose");
+    if (closeBtn) {
+      closeBtn.onclick = function () {
+        panel.classList.add("closed");
+        inner.innerHTML = "<p style=\"margin:0;color:var(--color-muted);font-size:0.88rem\">Haz clic en un paso del diagrama para ver el detalle según la capa activa.</p>";
+      };
+    }
+  }
+
+  function initFlowInteractions() {
+    document.getElementById("layerToggles").addEventListener("click", function (e) {
+      var btn = e.target.closest(".layer-btn");
+      if (!btn) return;
+      STATE.activeLayer = btn.dataset.layer;
+      document.querySelectorAll(".layer-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      if (STATE.activeLayer === "quiebre" && !STATE.selectedPQ) STATE.selectedPQ = "PQ1";
+      if (STATE.activeLayer !== "quiebre") STATE.selectedPQ = null;
+      renderPQSelector();
+      updateFlowVisuals();
+    });
+    document.getElementById("pqSelector").addEventListener("click", function (e) {
+      var btn = e.target.closest(".pq-chip");
+      if (!btn) return;
+      STATE.selectedPQ = btn.dataset.pq;
+      renderPQSelector();
+      updateFlowVisuals();
+    });
+    document.getElementById("rolePills").addEventListener("click", function (e) {
+      var btn = e.target.closest(".role-pill");
+      if (!btn) return;
+      STATE.activeRole = btn.dataset.role;
+      document.querySelectorAll(".role-pill").forEach(function (p) {
+        p.classList.toggle("active", p.dataset.role === STATE.activeRole);
+      });
+      updateFlowVisuals();
+    });
+    document.getElementById("flowVertical").addEventListener("click", function (e) {
+      var t = e.target.closest(".flow-step-head");
+      if (!t || !t.dataset.step) return;
+      STATE.selectedStep = t.dataset.step;
+      showFlowDetail(STATE.selectedStep);
+    });
+  }
+
+  function initTheme() {
+    var saved = localStorage.getItem("nicovita-theme");
+    if (saved === "dark" || saved === "light") STATE.theme = saved;
+    document.documentElement.setAttribute("data-theme", STATE.theme === "dark" ? "dark" : "light");
+    var btn = document.getElementById("btnTheme");
+    if (btn) {
+      btn.textContent = STATE.theme === "dark" ? "☀" : "◐";
+      btn.addEventListener("click", function () {
+        STATE.theme = STATE.theme === "dark" ? "light" : "dark";
+        localStorage.setItem("nicovita-theme", STATE.theme);
+        document.documentElement.setAttribute("data-theme", STATE.theme === "dark" ? "dark" : "light");
+        btn.textContent = STATE.theme === "dark" ? "☀" : "◐";
+      });
+    }
+  }
+
+  function initTimeline() {
+    var panel = document.getElementById("tlPanel");
+    var inner = document.getElementById("tlPanelInner");
+    function show(key) {
+      STATE.activeTimeline = key;
+      document.querySelectorAll(".timeline-node").forEach(function (n) {
+        n.classList.toggle("active", n.dataset.tl === key);
+      });
+      var d = TL_DATA[key];
+      inner.innerHTML = "<h3 style=\"margin-top:0\">" + d.title + "</h3><ul style=\"padding-left:20px\">" + d.bullets.map(function (b) { return "<li>" + b + "</li>"; }).join("") + "</ul><div class=\"highlight-box\">" + d.highlight + "</div><p style=\"font-size:0.75rem;color:var(--color-muted);margin-top:12px\">Fuente: " + d.fuente + "</p>";
+      panel.classList.add("open");
+    }
+    document.getElementById("timelineH").addEventListener("click", function (e) {
+      var n = e.target.closest(".timeline-node");
+      if (!n) return;
+      show(n.dataset.tl);
+    });
+  }
+
+  function initChainClicks() {
+    document.getElementById("chainWrap").addEventListener("click", function (e) {
+      var b = e.target.closest(".chain-block");
+      if (!b || !b.dataset.chain) return;
+      var id = b.dataset.chain;
+      document.querySelectorAll(".chain-block").forEach(function (c) { c.classList.remove("active-evidence"); });
+      document.querySelectorAll(".evidence-footer").forEach(function (ev) { ev.classList.remove("visible"); });
+      if (id === "ruptura") return;
+      b.classList.add("active-evidence");
+      var ev = document.getElementById("ev-" + id);
+      if (ev) ev.classList.add("visible");
+    });
+  }
+
+  function initTabs() {}
+
+  function initSidebar() {
+    var app = document.getElementById("app");
+    document.getElementById("btnSidebar").addEventListener("click", function () {
+      STATE.sidebarCollapsed = !STATE.sidebarCollapsed;
+      app.classList.toggle("sidebar-collapsed", STATE.sidebarCollapsed);
+    });
+    var links = document.querySelectorAll(".nav-link");
+    var sections = document.querySelectorAll(".section");
+    function setActive(id) {
+      links.forEach(function (l) {
+        l.classList.toggle("active", l.dataset.section === id);
+      });
+    }
+    links.forEach(function (l) {
+      l.addEventListener("click", function () {
+        setActive(l.dataset.section);
+      });
+    });
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            var id = en.target.id;
+            setActive(id);
+            STATE.activeSection = id;
+          }
+        });
+      },
+      { rootMargin: "-40% 0px -45% 0px", threshold: 0 }
+    );
+    sections.forEach(function (s) { io.observe(s); });
+  }
+
+  function initCallout() {
+    var btn = document.getElementById("calloutBtn");
+    var panel = document.getElementById("calloutPanel");
+    var close = document.getElementById("calloutClose");
+    btn.addEventListener("click", function () {
+      panel.classList.add("open");
+      panel.setAttribute("aria-hidden", "false");
+    });
+    close.addEventListener("click", function () {
+      panel.classList.remove("open");
+      panel.setAttribute("aria-hidden", "true");
+    });
+  }
+
+  renderChain();
+  renderWeeks();
+  renderAccordion();
+  renderRisks();
+  renderFlowDiagram();
+  renderPQSelector();
+  initTimeline();
+  initChainClicks();
+  initTabs();
+  initSidebar();
+  initCallout();
+  initFlowInteractions();
+  initTheme();
+})();
+  </script>
+</body>
+</html>
